@@ -1,0 +1,8 @@
+{
+  "planning_cases": 180,
+  "candidate_width_cases": 780,
+  "repetition_lower_bits": 72,
+  "repetition_equal_bits": 108,
+  "repetition_higher_bits": 0,
+  "paper_padding_more_than_full": 36
+}

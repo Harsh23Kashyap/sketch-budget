@@ -1,0 +1,115 @@
+{
+  "planning_rows_checked": 180,
+  "candidate_rows_checked": 780,
+  "concrete_enumerations": [
+    {
+      "q": 2,
+      "k": 1,
+      "input_rank": 0,
+      "pairs": 16
+    },
+    {
+      "q": 2,
+      "k": 1,
+      "input_rank": 1,
+      "pairs": 16
+    },
+    {
+      "q": 2,
+      "k": 1,
+      "input_rank": 2,
+      "pairs": 16
+    },
+    {
+      "q": 2,
+      "k": 2,
+      "input_rank": 0,
+      "pairs": 256
+    },
+    {
+      "q": 2,
+      "k": 2,
+      "input_rank": 1,
+      "pairs": 256
+    },
+    {
+      "q": 2,
+      "k": 2,
+      "input_rank": 2,
+      "pairs": 256
+    },
+    {
+      "q": 3,
+      "k": 1,
+      "input_rank": 0,
+      "pairs": 81
+    },
+    {
+      "q": 3,
+      "k": 1,
+      "input_rank": 1,
+      "pairs": 81
+    },
+    {
+      "q": 3,
+      "k": 1,
+      "input_rank": 2,
+      "pairs": 81
+    },
+    {
+      "q": 3,
+      "k": 2,
+      "input_rank": 0,
+      "pairs": 6561
+    },
+    {
+      "q": 3,
+      "k": 2,
+      "input_rank": 1,
+      "pairs": 6561
+    },
+    {
+      "q": 3,
+      "k": 2,
+      "input_rank": 2,
+      "pairs": 6561
+    },
+    {
+      "q": 4,
+      "k": 1,
+      "input_rank": 0,
+      "pairs": 256
+    },
+    {
+      "q": 4,
+      "k": 1,
+      "input_rank": 1,
+      "pairs": 256
+    },
+    {
+      "q": 4,
+      "k": 1,
+      "input_rank": 2,
+      "pairs": 256
+    },
+    {
+      "q": 4,
+      "k": 2,
+      "input_rank": 0,
+      "pairs": 65536
+    },
+    {
+      "q": 4,
+      "k": 2,
+      "input_rank": 1,
+      "pairs": 65536
+    },
+    {
+      "q": 4,
+      "k": 2,
+      "input_rank": 2,
+      "pairs": 65536
+    }
+  ],
+  "status": "pass"
+}

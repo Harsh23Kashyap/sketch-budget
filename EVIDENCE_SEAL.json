@@ -1,0 +1,13 @@
+{
+  "protocol_commit": "09303b5",
+  "sha256": {
+    "PROTOCOL.md": "f2501208cf55b2c1aeb8ef38b5cef764866e90ce87bbdc11637c87b19e10c3dd",
+    "READING.md": "09d0683eb756cc6eca52d18aab55bf710ee1799e45dff19e4aca2fd0c819e48a",
+    "study/run.py": "c1f558f5aca64102c3e2044a32b6eedc2e03ec36af49185793866eb6870a68c4",
+    "study/check.py": "2acca8dc4cc353386dea7aa680a99490837d02f026609cf7e1da78ddf6a8eec9",
+    "results/planning.json": "5ee4c1b6ae78ba63b426ff044f967ca4442c77116bd102577aed178685cbb266",
+    "results/rank-distributions.json": "d5dd206fa96806612e1670b4c767d88bfb888cc23ee761e691672cd0a0d8b8ee",
+    "results/summary.json": "d4dd48895551a0c292868aa91a7cbec5873b6576db65dbc2b75e7bb72626dd20",
+    "results/independent-check.json": "50819daf02703238c221a9033a281084f94193b613571a0ab101dfe7e4036b11"
+  }
+}
