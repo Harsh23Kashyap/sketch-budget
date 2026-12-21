@@ -2,7 +2,9 @@ import { sum, rank, sketch, randomMatrix } from "./engine.mjs";
 const $ = (id) => document.getElementById(id),
   percent = (x) =>
     `${(100 * x).toLocaleString(undefined, { maximumFractionDigits: 3 })}%`;
-let data, current;
+let data,
+  current,
+  loadRequest = 0;
 let A = [
     [1, 0],
     [0, 0],
@@ -32,6 +34,7 @@ function renderBudget() {
       r.q === q && r.n === n && r.R === R && r.target.denominator === String(d),
   );
   const r = current;
+  if (!r) throw Error("Unavailable planning case");
   const plans = [
     ["Best single sketch", r.single],
     ["Independent-repeat plan", r.independent],
@@ -44,7 +47,7 @@ function renderBudget() {
   $("plans").innerHTML = plans
     .map(
       ([label, p]) =>
-        `<article class="plan"><h3>${label}</h3><strong>${p.bits} <small>bits</small></strong><p>${p.trials} trial${p.trials === 1 ? "" : "s"} · ${p.width} × ${p.width} messages</p><p>Exact worst-case error<br><b>${percent(p.error.decimal)}</b></p></article>`,
+        `<article class="plan"><h3>${label}</h3><strong>${p.bits} <small>bits</small></strong><p>${p.trials} trial${p.trials === 1 ? "" : "s"} · ${p.width} × ${p.width} messages</p><p>Worst-case error<br><b>${percent(p.error.decimal)}</b></p></article>`,
     )
     .join("");
   const widths = data.widths.filter((v) => v.q === q && v.n === n && v.R === R),
@@ -53,14 +56,23 @@ function renderBudget() {
       .getPropertyValue("--accent")
       .trim(),
     muted = getComputedStyle(document.body).getPropertyValue("--muted").trim();
-  const chartWidth = matchMedia("(max-width:580px)").matches ? 440 : 820;
-  $("frontier").setAttribute("viewBox", `0 0 ${chartWidth} 290`);
-  const x = (k) => 55 + ((k - R) * (chartWidth - 80)) / 12,
-    y = (e) => 235 - 200 * e;
+  const chartWidth = Math.max(
+    120,
+    $("frontier").getBoundingClientRect().width || 820,
+  );
+  const left = 50,
+    right = chartWidth - 18;
+  const x = (k) => left + ((k - R) * (right - left)) / 12,
+    y = (e) => 225 - 195 * e;
+  const stride =
+    (right - left) / 12 < 15 ? 4 : (right - left) / 12 < 30 ? 2 : 1;
+  $("frontier").setAttribute("viewBox", `0 0 ${chartWidth} 300`);
   $("frontier").innerHTML =
-    `<title>Single-sketch error for GF(${q}), size ${n}, cap ${R}</title>${[0, 0.25, 0.5, 0.75, 1].map((v) => `<line x1="55" x2="${chartWidth - 20}" y1="${y(v)}" y2="${y(v)}" stroke="${muted}" stroke-opacity=".3"/><text x="43" y="${y(v) + 5}" text-anchor="end" fill="${color}" font-size="16">${v * 100}%</text>`).join("")}<polyline points="${widths.map((v) => `${x(v.k)},${y(v.worst_error.decimal)}`).join(" ")}" stroke="${accent}" stroke-width="3" fill="none"/>${widths.map((v) => `<circle cx="${x(v.k)}" cy="${y(v.worst_error.decimal)}" r="4" fill="${accent}"/><text x="${x(v.k)}" y="260" text-anchor="middle" fill="${color}" font-size="16">${v.k}</text>`).join("")}<text x="${chartWidth / 2}" y="287" fill="${color}" text-anchor="middle" font-size="16">Sketch width k</text>`;
+    `<title>Single-sketch error for GF(${q}), size ${n}, cap ${R}</title>${[0, 0.25, 0.5, 0.75, 1].map((v) => `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${muted}" stroke-opacity=".3"/><text x="40" y="${y(v) + 5}" text-anchor="end" fill="${color}" font-size="14">${v * 100}%</text>`).join("")}<polyline points="${widths.map((v) => `${x(v.k)},${y(v.worst_error.decimal)}`).join(" ")}" stroke="${accent}" stroke-width="3" fill="none"/>${widths.map((v, i) => `<circle cx="${x(v.k)}" cy="${y(v.worst_error.decimal)}" r="4" fill="${accent}" data-width="${v.k}" data-error="${v.worst_error.decimal}"/>${i % stride === 0 || i === widths.length - 1 ? `<text x="${x(v.k)}" y="258" text-anchor="middle" fill="${color}" font-size="14">${v.k}</text>` : ""}`).join("")}<text x="${chartWidth / 2}" y="290" fill="${color}" text-anchor="middle" font-size="14">Sketch width k</text>`;
+  const wasOpen = $("chart-table").querySelector("details")?.open || false;
   $("chart-table").innerHTML =
-    `<details><summary>Read exact chart values</summary><table><caption>Single-sketch worst-case errors</caption><thead><tr><th scope="col">Width</th><th scope="col">Error</th><th scope="col">Exact fraction</th></tr></thead><tbody>${widths.map((v) => `<tr><th scope="row">${v.k}</th><td>${percent(v.worst_error.decimal)}</td><td>${v.worst_error.numerator}/${v.worst_error.denominator}</td></tr>`).join("")}</tbody></table></details>`;
+    `<details><summary>Read exact chart values</summary><div class="exact-table" role="region" aria-label="Exact single-sketch errors" tabindex="0"><table><caption>Single-sketch worst-case errors</caption><thead><tr><th scope="col">Width</th><th scope="col">Error</th><th scope="col">Exact fraction</th></tr></thead><tbody>${widths.map((v) => `<tr><th scope="row">${v.k}</th><td>${percent(v.worst_error.decimal)}</td><td>${v.worst_error.numerator}/${v.worst_error.denominator}</td></tr>`).join("")}</tbody></table></div></details>`;
+  $("chart-table").querySelector("details").open = wasOpen;
   $("reuse-bars").innerHTML = [
     ["Independent trials", r.independent.error.decimal],
     ["Same sketch reused", r.independent.reused_error.decimal],
@@ -70,10 +82,87 @@ function renderBudget() {
         `<div class="bar-row"><span>${name}</span><div class="bar-track" aria-hidden="true"><div class="bar" style="width:${100 * e}%"></div></div><strong>${percent(e)}</strong></div>`,
     )
     .join("");
-  $("export-status").textContent = "";
+}
+function validData(value) {
+  const field = (r) =>
+    r &&
+    [2, 3, 4, 5, 7].includes(r.q) &&
+    [8, 16, 32].includes(r.n) &&
+    [1, 2, 4, 6].includes(r.R);
+  const integer = (n) => Number.isSafeInteger(n) && n >= 0;
+  const fraction = (f) =>
+    f &&
+    typeof f.numerator === "string" &&
+    /^\d+$/.test(f.numerator) &&
+    typeof f.denominator === "string" &&
+    /^[1-9]\d*$/.test(f.denominator) &&
+    Number.isFinite(f.decimal) &&
+    f.decimal >= 0 &&
+    f.decimal <= 1;
+  const plan = (p) =>
+    p &&
+    integer(p.bits) &&
+    Number.isInteger(p.width) &&
+    p.width > 0 &&
+    fraction(p.error);
+  if (
+    !Array.isArray(value?.plans) ||
+    value.plans.length !== 180 ||
+    !Array.isArray(value.widths) ||
+    value.widths.length !== 780
+  )
+    return false;
+  if (
+    !value.plans.every(
+      (r) =>
+        field(r) &&
+        fraction(r.target) &&
+        r.target.numerator === "1" &&
+        ["10", "100", "1000"].includes(r.target.denominator) &&
+        integer(r.full_bits) &&
+        [r.single, r.independent].every(
+          (p) =>
+            plan(p) &&
+            [1, 2, 4, 8].includes(p.trials) &&
+            fraction(p.reused_error),
+        ) &&
+        plan(r.paper),
+    )
+  )
+    return false;
+  if (
+    !value.widths.every(
+      (r) =>
+        field(r) &&
+        Number.isInteger(r.k) &&
+        r.k >= r.R &&
+        r.k <= r.R + 12 &&
+        fraction(r.worst_error) &&
+        Array.isArray(r.worst_input_ranks) &&
+        r.worst_input_ranks.length > 0 &&
+        r.worst_input_ranks.every((n) => integer(n) && n <= r.n),
+    )
+  )
+    return false;
+  return (
+    new Set(
+      value.plans.map((r) => `${r.q}:${r.n}:${r.R}:${r.target.denominator}`),
+    ).size === 180 &&
+    new Set(value.widths.map((r) => `${r.q}:${r.n}:${r.R}:${r.k}`)).size === 780
+  );
+}
+function clearBudget() {
+  data = undefined;
+  current = undefined;
+  $("budget").hidden = true;
+  $("export").disabled = true;
+  for (const id of ["plans", "frontier", "chart-table", "reuse-bars"])
+    $(id).replaceChildren();
 }
 async function load() {
-  data = undefined;
+  const request = ++loadRequest;
+  clearBudget();
+  $("export-status").textContent = "";
   $("loading").hidden = false;
   $("failure").hidden = true;
   $("budget").hidden = true;
@@ -81,25 +170,39 @@ async function load() {
     const response = await fetch("data.json");
     if (!response.ok) throw Error(response.status);
     const value = await response.json();
-    if (value.plans?.length !== 180 || value.widths?.length !== 780)
-      throw Error("Incomplete result data");
+    if (!validData(value)) throw Error("Incomplete result data");
+    if (request !== loadRequest) return;
     data = value;
-    renderBudget();
     $("budget").hidden = false;
+    renderBudget();
+    $("export").disabled = false;
   } catch {
-    $("failure").hidden = false;
+    if (request === loadRequest) {
+      clearBudget();
+      $("failure").hidden = false;
+    }
   } finally {
-    $("loading").hidden = true;
+    if (request === loadRequest) $("loading").hidden = true;
   }
 }
 $("retry").onclick = load;
 $("controls").onsubmit = (e) => e.preventDefault();
-["q", "n", "cap", "epsilon"].forEach((id) => ($(id).onchange = renderBudget));
+["q", "n", "cap", "epsilon"].forEach(
+  (id) =>
+    ($(id).onchange = () => {
+      $("export-status").textContent = "";
+      renderBudget();
+    }),
+);
 $("theme").onclick = () => {
   document.body.classList.toggle("dark");
   $("theme").textContent = document.body.classList.contains("dark")
     ? "Light"
     : "Dark";
+  $("theme").setAttribute(
+    "aria-pressed",
+    document.body.classList.contains("dark"),
+  );
   renderBudget();
 };
 $("export").onclick = () => {
@@ -151,19 +254,23 @@ function editors() {
         input.min = 0;
         input.max = q - 1;
         input.step = 1;
+        input.setAttribute("aria-describedby", "field-note cell-feedback");
         input.value = v;
         input.setAttribute(
           "aria-label",
           `${id === "alice" ? "Alice" : "Bob"} row ${i + 1} column ${j + 1}`,
         );
         input.onchange = () => {
+          stop();
           if (!input.checkValidity() || input.value === "") {
-            input.reportValidity();
+            $("cell-feedback").textContent =
+              `Use a whole number from 0 to ${q - 1}. The previous value was kept.`;
             input.value = m[i][j];
             return;
           }
-          stop();
           m[i][j] = +input.value;
+          $("cell-feedback").textContent =
+            "Entry updated. The current projections were kept.";
           renderDesk();
         };
         $(id).append(input);
@@ -173,6 +280,7 @@ function editors() {
 }
 function fresh() {
   stop();
+  $("cell-feedback").textContent = "";
   const q = +$("demo-q").value,
     k = +$("width").value;
   X = randomMatrix(q, k, 2);
@@ -250,13 +358,43 @@ $("play").onclick = () => {
       "Reduced motion: use Next step to inspect each stage.";
     return;
   }
+  document
+    .querySelector(".walk")
+    .scrollIntoView({ block: "nearest", behavior: "instant" });
   $("play").textContent = "Stop";
+  requestAnimationFrame(() => {
+    if (!walkVisible()) stop();
+  });
   timer = setInterval(() => {
+    if (!walkVisible()) {
+      stop();
+      return;
+    }
     step++;
     renderDesk();
     if (step === 3) stop();
   }, 1300);
 };
+function walkVisible() {
+  const rect = document.querySelector(".walk").getBoundingClientRect();
+  return !document.hidden && rect.bottom > 0 && rect.top < innerHeight;
+}
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
+  "change",
+  (event) => {
+    if (event.matches) stop();
+  },
+);
+addEventListener(
+  "scroll",
+  () => {
+    if (timer && !walkVisible()) stop();
+  },
+  { passive: true },
+);
+new IntersectionObserver((entries) => {
+  if (!entries[0].isIntersecting) stop();
+}).observe(document.querySelector(".walk"));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
@@ -290,4 +428,8 @@ editors();
 fresh();
 load();
 
-window.addEventListener("resize", renderBudget);
+let resizeFrame;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(renderBudget);
+});

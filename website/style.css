@@ -314,7 +314,7 @@ svg text {
 .bar {
   height: 100%;
   background: var(--accent);
-  min-width: 2px;
+  min-width: 0;
   transition: width 0.4s ease;
 }
 .bar-row strong {
@@ -466,6 +466,7 @@ footer {
 }
 @media (max-width: 850px) {
   .opening {
+    grid-template-columns: 1fr;
     gap: 28px;
   }
   .plans {
@@ -484,6 +485,9 @@ footer {
     gap: 20px;
   }
   .hero-figure {
+    max-width: 360px;
+    width: 100%;
+    justify-self: center;
     padding: 10px;
   }
   .hero-figure figcaption {
@@ -577,7 +581,9 @@ footer {
     padding: 20px;
   }
   .matrix-inputs {
-    gap: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
   }
   .matrix-editor {
     grid-template-columns: repeat(2, 52px);
@@ -585,7 +591,13 @@ footer {
   .matrix-editor input {
     width: 52px;
   }
+  .matrix-inputs fieldset {
+    justify-self: center;
+    min-width: 0;
+  }
   .sum-output {
+    grid-column: 1 / -1;
+    justify-self: center;
     padding-left: 0;
   }
   .desk-controls {
@@ -614,4 +626,26 @@ footer {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.exact-table {
+  max-width: 100%;
+  overflow: auto;
+}
+.exact-table:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+#cell-feedback:empty {
+  display: none;
+}
+#cell-feedback {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+button,
+select,
+.matrix-editor input {
+  border-color: var(--muted);
 }
