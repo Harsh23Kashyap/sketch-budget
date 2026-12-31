@@ -159,12 +159,15 @@ function clearBudget() {
   for (const id of ["plans", "frontier", "chart-table", "reuse-bars"])
     $(id).replaceChildren();
 }
-async function load() {
+async function load(retrying = false) {
+  const retry = $("retry");
+  if (retrying && retry.getAttribute("aria-disabled") === "true") return;
+  if (retrying) retry.setAttribute("aria-disabled", "true");
   const request = ++loadRequest;
   clearBudget();
   $("export-status").textContent = "";
   $("loading").hidden = false;
-  $("failure").hidden = true;
+  if (!retrying) $("failure").hidden = true;
   $("budget").hidden = true;
   try {
     const response = await fetch("data.json");
@@ -176,16 +179,19 @@ async function load() {
     $("budget").hidden = false;
     renderBudget();
     $("export").disabled = false;
+    if (document.activeElement === retry) $("q").focus({ preventScroll: true });
+    $("failure").hidden = true;
   } catch {
     if (request === loadRequest) {
       clearBudget();
       $("failure").hidden = false;
     }
   } finally {
+    if (retrying) retry.removeAttribute("aria-disabled");
     if (request === loadRequest) $("loading").hidden = true;
   }
 }
-$("retry").onclick = load;
+$("retry").onclick = () => load(true);
 $("controls").onsubmit = (e) => e.preventDefault();
 ["q", "n", "cap", "epsilon"].forEach(
   (id) =>
@@ -199,6 +205,7 @@ $("theme").onclick = () => {
   $("theme").textContent = document.body.classList.contains("dark")
     ? "Light"
     : "Dark";
+  $("theme").setAttribute("aria-label", $("theme").textContent + " color theme");
   $("theme").setAttribute(
     "aria-pressed",
     document.body.classList.contains("dark"),

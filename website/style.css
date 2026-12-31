@@ -649,3 +649,24 @@ select,
 .matrix-editor input {
   border-color: var(--muted);
 }
+
+@media (max-width: 400px) {
+  footer a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 400px) {
+  .plans, .plan, .plan h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 400px) {
+  #evidence h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
